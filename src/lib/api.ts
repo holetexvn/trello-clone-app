@@ -52,7 +52,20 @@ export class ApiError extends Error {
     this.status = opts.status;
   }
 }
+ /*
+  apiresponse = {
+    "success": true,
+    "data": {
+      "message": "Account created successfully. Please login to verify your email.",
+      "email": "user@example.com"
+    },
+    "message": "Account created successfully"
+  }
 
+   axios {
+    data: apiresponse
+   }
+ */
 api.interceptors.response.use(
   (response) => response.data,
   (error: AxiosError<ApiErrorEnvelope>) => {
