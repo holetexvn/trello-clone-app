@@ -1,5 +1,6 @@
 import axios, { AxiosError } from 'axios';
 import { env } from './env';
+import { tokenStore } from './token';
 
 export interface ApiSuccess<T> {
   success: true;
@@ -66,6 +67,12 @@ export class ApiError extends Error {
     data: apiresponse
    }
  */
+api.interceptors.request.use((config) => {
+  const token = tokenStore.getAccess();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+})
+
 api.interceptors.response.use(
   (response) => response.data,
   (error: AxiosError<ApiErrorEnvelope>) => {

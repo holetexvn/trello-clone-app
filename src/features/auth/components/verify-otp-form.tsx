@@ -7,18 +7,48 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { otpSchema, type OtpInput } from '../schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
+import { authApi } from '../api';
+import { tokenStore } from '@/lib/token';
+import { toast } from 'sonner';
+import { useNavigate } from '@tanstack/react-router';
+import { ApiError } from '@/lib/api';
 
 const VerifyOtpForm = ({ email }: { email: string }) => {
   const {
     control,
     formState: { errors },
+    setError,
+    handleSubmit,
   } = useForm<OtpInput>({
     resolver: zodResolver(otpSchema),
     defaultValues: { otp: '' },
   });
 
+  const navigate = useNavigate();
+  const mutation = useMutation({
+    mutationFn: (otp: string) => authApi.verifyOtp({ email, otp }),
+    onSuccess: (data) => {
+      tokenStore.set(data.accessToken, data.refreshToken);
+      toast.success('Signed in successfully');
+      navigate({ to: '/' });
+    },
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === 'INVALID_OTP') {
+        setError('otp', { message: 'OTP is invalid or expired' });
+      } else {
+        toast.error(
+          error instanceof Error ? error.message : 'Something went wrong',
+        );
+      }
+    },
+  });
+
   return (
-    <form className="space-y-4">
+    <form
+      className="space-y-4"
+      onSubmit={handleSubmit((value) => mutation.mutate(value.otp))}
+    >
       <div className="space-y-3">
         <p className="text-center text-sm text-muted-foreground">
           Enter the 6-digit code sent to{' '}

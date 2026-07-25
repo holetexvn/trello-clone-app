@@ -1,5 +1,6 @@
 import { api, type ApiSuccess } from '@/lib/api';
 import type { LoginInput, RegisterInput } from './schemas';
+import type { User } from './store';
 
 interface RegisterResult {
   message: string;
@@ -12,6 +13,12 @@ interface LoginResult {
   message: string;
 }
 
+interface VerifyOtpResult {
+  user: { _id: string; name: string; surname: string; email: string };
+  accessToken: string;
+  refreshToken: string;
+}
+
 export const authApi = {
   register: (body: RegisterInput) =>
     api
@@ -21,6 +28,11 @@ export const authApi = {
     api
       .post<unknown, ApiSuccess<LoginResult>>('/users/login', body)
       .then((result) => result.data),
+  verifyOtp: (body: { email: string; otp: string }) =>
+    api
+      .post<unknown, ApiSuccess<VerifyOtpResult>>('/users/verify-otp', body)
+      .then((result) => result.data),
+  me: () => api.get<unknown, ApiSuccess<User>>('/users/me').then((r) => r.data),
 };
 
 /*
