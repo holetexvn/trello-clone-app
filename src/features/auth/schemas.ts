@@ -7,13 +7,15 @@ export const registerSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
-export type RegisterInput = z.infer<typeof registerSchema>;
+export const loginSchema = z.object({
+  email: z.email('Invalid email'),
+  password: z.string().min(6, 'Password is required'),
+});
 
-/*
-type RegisterType = {
-  name: string;
-  surname: string;
-  email: string;
-  password: string
-}
-*/
+export const otpSchema = z.object({
+  otp: z.string().length(6, 'OTP must be 6 digits'),
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
+export type OtpInput = z.infer<typeof otpSchema>;
