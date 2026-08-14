@@ -33,6 +33,8 @@ export const authApi = {
       .post<unknown, ApiSuccess<VerifyOtpResult>>('/users/verify-otp', body)
       .then((result) => result.data),
   me: () => api.get<unknown, ApiSuccess<User>>('/users/me').then((r) => r.data),
+  logout: () =>
+    api.post<unknown, ApiSuccess<null>>('/users/logout').then((r) => r.data),
 };
 
 /*

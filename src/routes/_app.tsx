@@ -1,9 +1,15 @@
 import { useBootstrapAuth } from '@/features/auth/queries';
 import AppShell from '@/layout/app-shell';
-import { createFileRoute } from '@tanstack/react-router';
+import { tokenStore } from '@/lib/token';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/_app')({
   component: AppLayout,
+  beforeLoad: () => {
+    if (!tokenStore.getAccess()) {
+      throw redirect({ to: '/login' });
+    }
+  },
 });
 
 function AppLayout() {

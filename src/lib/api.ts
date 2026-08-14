@@ -1,6 +1,7 @@
-import axios, { AxiosError } from 'axios';
+import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { env } from './env';
 import { tokenStore } from './token';
+import { useAuthStore } from '@/features/auth/store';
 
 export interface ApiSuccess<T> {
   success: true;
@@ -53,7 +54,7 @@ export class ApiError extends Error {
     this.status = opts.status;
   }
 }
- /*
+/*
   apiresponse = {
     "success": true,
     "data": {
@@ -67,30 +68,68 @@ export class ApiError extends Error {
     data: apiresponse
    }
  */
+function toApiError(error: AxiosError<ApiErrorEnvelope>): ApiError {
+  const res = error.response?.data;
+
+  if (res && res.success === false) {
+    return new ApiError(res.error.message, {
+      code: res.error.code,
+      status: res.error.status,
+    });
+  }
+
+  return new ApiError(error.message || 'Network error', {
+    status: error.response?.status,
+  });
+}
+
+async function doRefresh(refreshToken: string): Promise<string> {
+  const { data } = await axios.post<
+    ApiSuccess<{ accessToken: string; refreshToken: string }>
+  >(`${env.VITE_API_URL}/users/refresh`, { refreshToken });
+
+  tokenStore.set(data.data.accessToken, data.data.refreshToken);
+  return data.data.accessToken;
+}
+
+function forceLogout() {
+  tokenStore.clear();
+  useAuthStore.getState().clearAuth();
+}
+
 api.interceptors.request.use((config) => {
   const token = tokenStore.getAccess();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
-})
+});
+
+type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
 api.interceptors.response.use(
   (response) => response.data,
-  (error: AxiosError<ApiErrorEnvelope>) => {
-    const res = error.response?.data;
+  async (error: AxiosError<ApiErrorEnvelope>) => {
+    const original = error.config as RetryConfig | undefined;
+    const status = error.response?.status;
 
-    if (res && res.success === false) {
-      return Promise.reject(
-        new ApiError(res.error.message, {
-          code: res.error.code,
-          status: res.error.status,
-        }),
-      );
+    if (status === 401 && original && !original._retry) {
+      original._retry = true;
+      const refreshToken = tokenStore.getRefresh();
+
+      if (!refreshToken) {
+        forceLogout();
+        return Promise.reject(toApiError(error));
+      }
+
+      try {
+        const newToken = await doRefresh(refreshToken);
+        original.headers.Authorization = `Bearer ${newToken}`;
+        return api(original); // retry request cu voi token moi
+      } catch {
+        forceLogout();
+        return Promise.reject(toApiError(error));
+      }
     }
 
-    return Promise.reject(
-      new ApiError(error.message || 'Network error', {
-        status: error.response?.status,
-      }),
-    );
+    return Promise.reject(toApiError(error));
   },
 );
