@@ -127,7 +127,7 @@ api.interceptors.response.use(
       } catch {
         forceLogout();
         return Promise.reject(toApiError(error));
-      }
+      } 
     }
 
     return Promise.reject(toApiError(error));

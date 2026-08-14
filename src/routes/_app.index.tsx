@@ -1,16 +1,51 @@
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import BoardCard from '@/features/boards/components/board-card';
+import { useBoards } from '@/features/boards/queries';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/_app/')({
-  component: Home,
+  component: BoardsPage,
 });
 
-function Home() {
+function BoardGridSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {Array.from({ length: 8 }).map((_, index) => (
+        <Skeleton key={index} className="h-24 rounded-lg" />
+      ))}
+    </div>
+  );
+}
+
+function BoardsPage() {
+  const { data, isPending, isError, refetch } = useBoards();
+  const boards = data?.boards ?? [];
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold">Boards</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        P1 Authentication in progress...
-      </p>
+      <h1 className="text-2xl font-bold mb-4">My Boards</h1>
+      {isPending ? (
+        <BoardGridSkeleton />
+      ) : isError ? (
+        <div className="flex flex-col items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+          <p className="text-sm text-destructive">Couldn't load your boards.</p>
+          <Button size="sm" variant="outline" onClick={() => refetch()}>
+            Try again
+          </Button>
+        </div>
+      ) : boards.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
+          <p className="text-sm text-muted-foreground">
+            No boards yet. Create your first one!
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {boards.map((b) => (
+            <BoardCard key={b._id} board={b} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
