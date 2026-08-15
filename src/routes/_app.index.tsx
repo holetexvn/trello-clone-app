@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import BoardCard from '@/features/boards/components/board-card';
+import CreateBoardDialog from '@/features/boards/components/create-board-dialog';
 import { useBoards } from '@/features/boards/queries';
 import { createFileRoute } from '@tanstack/react-router';
 
@@ -23,7 +24,10 @@ function BoardsPage() {
   const boards = data?.boards ?? [];
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">My Boards</h1>
+      <div className='flex mb-4 items-center justify-between'>
+        <h1 className="text-2xl font-bold mb-4">My Boards</h1>
+        <CreateBoardDialog />
+      </div>
       {isPending ? (
         <BoardGridSkeleton />
       ) : isError ? (
