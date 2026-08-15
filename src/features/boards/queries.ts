@@ -8,13 +8,20 @@ export const boardKeys = {
     'list',
     params,
   ],
+  detail: (id: string) => ['boards', 'detail', id],
 };
-
 
 export function useBoards(params: { page?: number; limit?: number } = {}) {
   return useQuery({
     queryKey: boardKeys.list(params),
     queryFn: () => boardsApi.list(params),
+  });
+}
+
+export function useBoard(id: string) {
+  return useQuery({
+    queryKey: boardKeys.detail(id),
+    queryFn: () => boardsApi.getById(id),
   });
 }
 
@@ -26,6 +33,6 @@ export function useCreateBoard() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['boards', 'list'] });
       toast.success('Board created');
-    }
+    },
   });
 }

@@ -13,4 +13,6 @@ export const boardsApi = {
       .then((r) => ({ boards: r.data, pagination: r.pagination })),
   create: (body: CreateBoardInput) =>
     api.post<unknown, ApiSuccess<Board>>('/boards', body),
+  getById: (id: string) =>
+    api.get<unknown, ApiSuccess<Board>>(`/boards/${id}`).then((r) => r.data),
 };

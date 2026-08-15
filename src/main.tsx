@@ -8,7 +8,11 @@ import { routeTree } from './routeTree.gen';
 import { ErrorBoundary } from 'react-error-boundary';
 import ErrorFallback from './components/error-fallback';
 
-const router = createRouter({ routeTree: routeTree });
+const router = createRouter({
+  routeTree: routeTree,
+  context: { queryClient }, // loader: 
+  defaultPreloadStaleTime: 0,
+});
 
 createRoot(document.getElementById('root')!, {
   onCaughtError: (error) => console.error('[onCaughtError]', error),

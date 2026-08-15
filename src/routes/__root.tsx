@@ -1,10 +1,18 @@
-import { Outlet, createRootRoute } from '@tanstack/react-router';
+import {
+  Outlet,
+  createRootRouteWithContext,
+} from '@tanstack/react-router';
 import { Toaster } from 'sonner';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import { useThemeStore } from '@/stores/theme';
+import type { QueryClient } from '@tanstack/react-query';
 
-export const Route = createRootRoute({
+export interface RouterContext {
+  queryClient: QueryClient;
+}
+
+export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
 });
 

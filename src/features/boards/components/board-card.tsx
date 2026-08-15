@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router';
+
 export interface BoardCardData {
   _id: string;
   title: string;
@@ -7,7 +9,12 @@ export interface BoardCardData {
 
 const BoardCard = ({ board }: { board: BoardCardData }) => {
   return (
-    <div className="group relative flex h-24 flex-col justify-end overflow-hidden rounded-lg border p-3 shadow-sm">
+    <Link
+      to="/boards/$boardId"
+      params={{ boardId: board._id }}
+      preload='intent'
+      className="group relative flex h-24 flex-col justify-end overflow-hidden rounded-lg border p-3 shadow-sm"
+    >
       {board.isImage ? (
         <img
           src={board.backgroundImageLink}
@@ -24,7 +31,7 @@ const BoardCard = ({ board }: { board: BoardCardData }) => {
       <span className="relative font-semibold text-white drop-shadow">
         {board.title}
       </span>
-    </div>
+    </Link>
   );
 };
 export default BoardCard;
